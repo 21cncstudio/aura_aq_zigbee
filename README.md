@@ -2,11 +2,30 @@
 
 This repository is for the firmware that runs on the **optional USB Zigbee coordinator** inside [Aura AQ Hub](https://aura-aq.com/products/aura-hub). The Hub is in [prelaunch on MakerWorld](https://makerworld.com/en/crowdfunding/467-aura-aq-hub). There’s no coordinator firmware to download here yet.
 
-My Aqara H1 wall switch had already joined the network. The Hub could read the switch’s on/off state. So why did the Hub keep telling me setup was incomplete?
+## Will my device work?
 
-When the coordinator asked the switch for its firmware build ID, the H1 replied `Unsupported Attribute`. That field is optional. I fixed the check in the coordinator firmware, ran setup again on the same switch and the Hub showed **Ready**.
+If you tell me you have a Tuya `TS0601`, I still don’t know whether you want to turn up the heat or check on your tomatoes :)
 
-That’s one of the reasons I keep asking for the exact model number when you tell me something doesn’t work :)
+In the coordinator’s catalog, **532 different model names** share that Zigbee model ID. They include a radiator valve and a soil sensor. That’s why the coordinator checks the manufacturer name too, and why I ask for the exact model printed on the label.
+
+The current firmware uses device definitions from [zigbee-herdsman-converters](https://github.com/Koenkk/zigbee-herdsman-converters), the project behind the [Zigbee2MQTT device catalog](https://www.zigbee2mqtt.io/supported-devices/). The Hub runs its own Zigbee network. You don’t need to install Zigbee2MQTT.
+
+### What’s in the firmware?
+
+As of December 2026, the catalog in the firmware contains **4,494 distinct model names**. For **2,580** of them, the coordinator has at least one control command mapped. These numbers count entries in the firmware. You’ll find my [hardware tests](#hardware-tests) below.
+
+| What you want to do | Models with a command for it |
+| --- | ---: |
+| Switch a device on or off | 2,517 |
+| Adjust brightness | 1,625 |
+| Change the color temperature of a light | 1,103 |
+| Move a blind or shade | 63 |
+
+A dimmable bulb can appear in several rows, so don’t add the numbers together. Sensors work the other way around. A window sensor can tell the Hub it’s open without needing a single control command. The firmware also reads temperature, humidity, motion, water leaks and battery levels from devices that send those reports in a format it understands.
+
+**A catalog entry alone can’t tell you whether a device will work in your home.** The Hub checks what the device actually reports during setup. Even two plugs that both switch on and off can report power use differently.
+
+[Ask about your model](https://github.com/21cncstudio/aura_aq_zigbee/issues/new?template=device-request.md) if you’re trying to decide what to buy.
 
 ## Why is there another ESP32 in the Hub?
 
@@ -24,7 +43,14 @@ If your devices are already paired with a coordinator in Home Assistant, leave t
 
 I’ve also tried it the other way around. I paired a SONOFF plug with the Hub, then switched it off and back on from Home Assistant over local MQTT. The plug stayed on the Hub’s Zigbee network.
 
-## What I’ve tested on my bench
+## Hardware tests
+
+My Aqara H1 wall switch had already joined the network. The Hub could read whether it was on or off. So why did setup still show as incomplete?
+
+When the coordinator asked for the firmware build ID, the H1 replied `Unsupported Attribute`. That field is optional. I fixed the check, ran setup again on the same switch and the Hub showed **Ready**.
+
+<details>
+<summary><strong>See the exact models and what I checked on each one</strong></summary>
 
 | Device | Exact model | What I checked |
 | --- | --- | --- |
@@ -32,7 +58,7 @@ I’ve also tried it the other way around. I paired a SONOFF plug with the Hub, 
 | SONOFF door and window sensor | **SNZB-04P** | I checked that the Hub showed Closed and then Open as I moved the magnet. I also got a battery reading. |
 | Aqara H1 wall switch | **WS-EUK01** | I ran setup again on the already paired switch, checked the relay state and confirmed that the Hub showed Ready. |
 
-I use device definitions from [zigbee-herdsman-converters](https://github.com/Koenkk/zigbee-herdsman-converters), the project behind the [Zigbee2MQTT device catalog](https://www.zigbee2mqtt.io/supported-devices/). I can look up your plug in that catalog. I’d still like to plug it into the wall and see how it behaves with the Hub.
+</details>
 
 ## Adding a device
 
@@ -40,7 +66,7 @@ In the setup flow I’m testing, open **Zigbee → Add device** on the Hub. Star
 
 ![Example Zigbee screen with lights, plugs and sensors. The bedroom window is closed and the children’s room window is open.](assets/zigbee-devices.png)
 
-*I used sample devices for these two screens so you can see what a full list looks like. The table above covers the three models I’ve tried on my bench.*
+*These two screens use sample devices to show how the same setup looks by device and by room.*
 
 The Zigbee screen shows all the devices together. On the **Zones** screen I can see which window is open and what the CO₂ level is in that room.
 
@@ -52,7 +78,7 @@ I’m using the [Waveshare ESP32-C6-Zero-B](https://www.waveshare.com/esp32-c6-z
 
 The board has a built-in antenna. For the external 2.4 GHz antenna on my Hub, I use a **5–10 cm IPEX4 / MHF 4 to SMA female** cable. The longer IPEX3 cable goes to the Wi-Fi board. The two antennas look the same from the outside, so I use different cable lengths to tell them apart.
 
-In coordinator firmware 0.5.20, the coordinator starts on its built-in antenna. With the external antenna connected, you can switch to it on the Hub under **Settings → Zigbee → Antenna → External**.
+With firmware 0.5.20, the coordinator starts on its built-in antenna. With the external antenna connected, you can switch to it on the Hub under **Settings → Zigbee → Antenna → External**.
 
 On my prototype, I can already update the coordinator from the Hub through Aura Link. That’s handy when the board is tucked behind the back cover.
 
