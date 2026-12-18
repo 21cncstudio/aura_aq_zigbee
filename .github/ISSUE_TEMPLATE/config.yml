@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Aura AQ Discord
+    url: https://aura-aq.com/discord
+    about: Share a reviewed support report in Hub → zigbee-device-requests or ask about your setup.
+  - name: Zigbee2MQTT device catalog
+    url: https://www.zigbee2mqtt.io/supported-devices/
+    about: Look up a model or its pairing instructions. The Aura AQ Hub test list is in the README.
